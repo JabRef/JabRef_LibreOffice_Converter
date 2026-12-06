@@ -3,8 +3,8 @@
 A LibreOffice extension that converts JabRef references to plain text code and vice versa
 so that you can use your references with Microsoft Word and other word processors.
 
-**Version 3.0.** Requires LibreOffice Writer and a JabRef build using the reference
-format described under [Supported citation formats](#supported-citation-formats).
+**Version 3.0.** Requires LibreOffice Writer and a JabRef build using the
+[documented reference format](devdocs.md#canonical-reference-names).
 
 ## What it does
 
@@ -56,19 +56,7 @@ You can cite multiple entries together, for example `\cite{Doe2024,李2025}`, wi
 no spaces around the comma. When you return to Writer, **Text to references**
 creates a normal citation group with a new document-unique ID. Refresh it with JabRef.
 
-## Supported citation formats
-
-JabRef reference names use this format, independently of the citation style:
-
-```text
-JABREF_<key>[, JABREF_<key2>...] <TYPE> <uid>
-JABREF_Doe2024, JABREF_李2025 IN_TEXT opaque-Id_7
-```
-
-Keys are nonempty Unicode text without whitespace or commas. Each key has a
-`JABREF_` prefix, and grouped keys are separated by comma plus one ASCII space.
-`TYPE` is `NORMAL`, `IN_TEXT`, `EMPTY`, `NOPAR`, `AUTHOR_ONLY`, or `YEAR_ONLY`.
-IDs are nonempty and contain ASCII letters, digits, `_`, or `-`. Case and spacing must match exactly.
+## Citation text examples
 
 The converter exports citations with their type, ID, and one page slot per key:
 
@@ -81,8 +69,6 @@ The converter exports citations with their type, ID, and one page slot per key:
 - For manually added citations, metadata is optional: `\cite{key}` creates a `NORMAL`
   citation, and `\cite[AUTHOR_ONLY]{key}` specifies a type. An omitted or empty ID
   requests a fresh ID. Omitted page slots reuse document metadata for a supplied ID.
-- Existing IDs are preserved where possible. Pasted citations with duplicate or
-  conflicting IDs receive new IDs and keep their own page slots.
 
 Escape literal backslashes, braces, brackets, semicolons, and commas inside tokens
 with a backslash: `\\`, `\{`, `\}`, `\[`, `\]`, `\;`, `\,`. Page values also accept
@@ -106,23 +92,5 @@ with a backslash: `\\`, `\{`, `\}`, `\[`, `\]`, `\;`, `\,`. Page values also acc
   as tracked changes. If an error stops conversion, review the document before saving,
   as earlier conversions may remain.
 
-## Build and tests
-
-Build the extension and check that its packaged files match the sources with Python 3:
-
-```sh
-python tools/build_extension.py
-python -m unittest discover -s tests -p test_package.py -v
-```
-
-The build replaces `JabRefConverter.oxt`; rerun it after changing packaged files.
-Run the converter integration tests with a Python runtime that can `import uno`,
-such as LibreOffice's bundled Python on Windows:
-
-```sh
-/path/to/libreoffice/python tests/test_converter.py --soffice /path/to/libreoffice/soffice
-```
-
-These tests run the shipped Basic code in isolated LibreOffice documents, including
-both conversion directions and a DOCX save/reopen cycle. Test Microsoft Word editing
-and the final JabRef citation refresh manually with your intended citation style.
+For format internals, build instructions, Python requirements, tests, and release
+checks, see the [developer documentation](devdocs.md).

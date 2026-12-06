@@ -7,7 +7,7 @@ ROOT = Path(__file__).resolve().parents[1]
 FILES = (
     "Addons.xcu", "description.xml", "META-INF/manifest.xml",
     "pkg-description/pkg-description.en", "registration/license.txt",
-    "icons/JabRef-icon-256.png", "LICENSE", "README.md",
+    "icons/JabRef-icon-256.png", "LICENSE", "README.md", "devdocs.md",
     "JabRefConverterLib/dialog.xlb", "JabRefConverterLib/script.xlb",
     "JabRefConverterLib/JabRefConvert.xdl", "JabRefConverterLib/Module1.xba",
 )
