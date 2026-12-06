@@ -1,6 +1,6 @@
 # JabRef LibreOffice Converter
 
-**Version 3.0 — breaking canonical-format update.** Convert JabRef citations to
+**Version 3.0.** Convert JabRef citations to
 portable text before editing in Microsoft Word or another word processor, then
 restore the references in LibreOffice Writer. No additional user dependency is needed.
 
@@ -18,8 +18,8 @@ initially display their keys, not their final formatted citations.
 
 ## Canonical reference names
 
-All three JabRef style families use the **same** representation. There is no
-CSL/JStyle mode picker. Use a JabRef build whose codec writes this exact order:
+All three JabRef style families use the **same** representation. Use a JabRef build
+whose codec writes this exact order:
 
 ```text
 JABREF_<key>[, JABREF_<key2>...] <TYPE> <uid>
@@ -30,12 +30,12 @@ JABREF_Doe2024, JABREF_李2025 IN_TEXT opaque-Id_7
 - Keys are nonempty Unicode text without Unicode whitespace or commas.
 - Group separators are exactly comma + one ASCII space; every key has a `JABREF_` prefix.
 - UIDs are nonempty, opaque strings of ASCII letters, digits, `_`, and `-`.
-- Entire names must match, including case and spacing. UID-before-TYPE is not accepted.
+- Entire names must match, including case and spacing.
 - Group order and repeated keys are preserved, with separate page-info slots for repeated keys.
 
 New references enclose the visible key placeholder in two U+200B zero-width spaces.
 `EMPTY` references contain only those two characters. These persistent boundaries
-match JabRef's mark-store range layout, rather than creating zero-length references.
+match JabRef's mark-store range layout.
 
 ## Portable text
 
@@ -92,14 +92,11 @@ bibliography state, and custom properties are never changed or cleaned up.
 Existing UIDs are preserved. If pasted tokens repeat a UID or collide with an
 existing canonical reference, later imported occurrences get fresh UIDs with their
 own page slots. A native opaque random/counter generator checks document marks,
-reserved token IDs, and page-property names. These IDs are **not CUID2** and are
-never derived from unstable entry IDs.
+reserved token IDs, and page-property names.
 
-## Breaking changes and safety
+## Conversion behavior and safety
 
-- Version 3.0 does **not** decode `JR_cite`, `CID_`, old marker-based formats, or Zotero data. There is no legacy import mode.
-- Legacy, malformed, and foreign reference marks remain intact, not disposed. A substring containing `JABREF_` is insufficient.
-- `_1_`, `_2_`, and `_3_` inside valid manual keys are literal characters, never type instructions.
+- Only reference marks matching the canonical format above are converted; other marks remain intact.
 - Tokens overlapping references, and references overlapping other references, are skipped to protect unrelated anchors.
 - Invalid tokens remain unmodified. After malformed `\cite` input, the rest of that paragraph is conservatively skipped to prevent nested partial conversions. Correct the token and run again.
 - Tokens must fit within one Writer paragraph. Encoded page newlines do not split a token.
@@ -109,9 +106,7 @@ never derived from unstable entry IDs.
 - Native custom-property changes are **not undoable** through this Basic macro. Keep a backup when changing page slots; text undo does not roll metadata back.
 - Unexpected UNO errors stop conversion with an error message. Earlier conversions may remain; review before saving.
 
-Old screenshots were removed from these instructions because they show obsolete
-formats and controls. Older JabRef builds are intentionally not supported. Test a
-copy before using the converter in a collaborative workflow.
+Test a copy before using the converter in a collaborative workflow.
 
 ## Build and focused tests
 
@@ -147,7 +142,7 @@ DOCX testing uses LibreOffice's filter; it does **not** run Microsoft Word.
 
 ### Manual review before release
 
-1. Install rebuilt 3.0 in a disposable LibreOffice profile. Verify the two conversion buttons and absence of a mode selector.
+1. Install rebuilt 3.0 in a disposable LibreOffice profile. Verify the **References to text** and **Text to references** buttons.
 2. In a copy of a canonical JabRef document, include all six types, grouped/repeated keys, page locators, and citations in a table and footnote.
 3. Convert references to text. Check TYPE/UID/page slots, surrounding text, and unchanged unrelated references.
 4. Save as DOCX, edit in Microsoft Word, add `\cite{newkey}`, and paste a copy of an explicit token.
