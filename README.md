@@ -1,150 +1,128 @@
 # JabRef LibreOffice Converter
 
-**Version 3.0.** Convert JabRef citations to
-portable text before editing in Microsoft Word or another word processor, then
-restore the references in LibreOffice Writer. No additional user dependency is needed.
+A LibreOffice extension that converts JabRef references to plain text code and vice versa
+so that you can use your references with Microsoft Word and other word processors.
 
-## Use
+**Version 3.0.** Requires LibreOffice Writer and a JabRef build using the reference
+format described under [Supported citation formats](#supported-citation-formats).
 
-1. Install `JabRefConverter.oxt` through LibreOffice's Extension Manager and restart LibreOffice.
-2. Open a **copy** of your manuscript in Writer and click the converter's JabRef toolbar button.
-3. Choose **References to text** before saving a Word copy. Citations become portable tokens.
-4. Edit in Word, keeping tokens intact. You can add manual `\cite{key}` tokens too.
-5. Reopen in Writer and choose **Text to references**.
-6. Refresh citations and bibliography using JabRef and your chosen citation style.
+## What it does
 
-The converter does not look up entries or format a bibliography. Restored citations
-initially display their keys, not their final formatted citations.
+- Convert references created by JabRef into portable `\cite[metadata]{key}` text code,
+  preserving citation keys, citation types, grouped citations, and page locators.
+- Convert that text code back to JabRef references in LibreOffice, ready for JabRef
+  to refresh the citations and bibliography in your chosen style.
+- Add references using simple `\cite{key}` text while working in another word processor,
+  without a live connection between JabRef and LibreOffice.
 
-## Canonical reference names
+## How to use
 
-All three JabRef style families use the **same** representation. Use a JabRef build
-whose codec writes this exact order:
+1. Download `JabRefConverter.oxt` and install it through LibreOffice's Extension Manager.
+2. Restart LibreOffice.
+3. Open a **copy** of your manuscript in LibreOffice Writer.
+4. Click the JabRef converter icon in the toolbar.
+5. Choose **References to text** or **Text to references**, as described below.
+
+### Convert to text code
+
+1. In a manuscript containing JabRef references, choose **References to text**.
+2. Each supported reference becomes a text token, for example:
+
+   ```text
+   \cite[NORMAL;opaque-Id_7;-]{Doe2024}
+   ```
+
+3. Save a copy in the format needed by your other word processor, such as DOCX.
+4. Edit the manuscript in Microsoft Word or another word processor, keeping the
+   citation tokens intact. You can also add citations as described below.
+
+### Convert text code back to JabRef references
+
+1. Open the edited manuscript in LibreOffice Writer.
+2. Click the converter icon and choose **Text to references**.
+3. Refresh the citations and bibliography using JabRef and your chosen citation style.
+
+Restored references initially display their citation keys. JabRef performs the
+entry lookup and final formatting.
+
+### Add references without a LibreOffice connection
+
+Write `\cite{Doe2024}` directly in your manuscript, or copy it from JabRef using
+**Copy citation key with configured cite command**. The default shortcut is
+<kbd>Ctrl</kbd> + <kbd>K</kbd> (<kbd>Cmd</kbd> + <kbd>K</kbd> on macOS); configure the
+cite command as `\cite{key1,key2}`. Paste the result into your word processor.
+
+You can cite multiple entries together, for example `\cite{Doe2024,李2025}`, with
+no spaces around the comma. When you return to Writer, **Text to references**
+creates a normal citation group with a new document-unique ID. Refresh it with JabRef.
+
+## Supported citation formats
+
+JabRef reference names use this format, independently of the citation style:
 
 ```text
 JABREF_<key>[, JABREF_<key2>...] <TYPE> <uid>
 JABREF_Doe2024, JABREF_李2025 IN_TEXT opaque-Id_7
 ```
 
-- `TYPE` is exactly `NORMAL`, `IN_TEXT`, `EMPTY`, `NOPAR`, `AUTHOR_ONLY`, or `YEAR_ONLY`.
-- Keys are nonempty Unicode text without Unicode whitespace or commas.
-- Group separators are exactly comma + one ASCII space; every key has a `JABREF_` prefix.
-- UIDs are nonempty, opaque strings of ASCII letters, digits, `_`, and `-`.
-- Entire names must match, including case and spacing.
-- Group order and repeated keys are preserved, with separate page-info slots for repeated keys.
+Keys are nonempty Unicode text without whitespace or commas. Each key has a
+`JABREF_` prefix, and grouped keys are separated by comma plus one ASCII space.
+`TYPE` is `NORMAL`, `IN_TEXT`, `EMPTY`, `NOPAR`, `AUTHOR_ONLY`, or `YEAR_ONLY`.
+IDs are nonempty and contain ASCII letters, digits, `_`, or `-`. Case and spacing must match exactly.
 
-New references enclose the visible key placeholder in two U+200B zero-width spaces.
-`EMPTY` references contain only those two characters. These persistent boundaries
-match JabRef's mark-store range layout.
-
-## Portable text
-
-Simple manual citations create `NORMAL` groups with new document-unique UIDs:
+The converter exports citations with their type, ID, and one page slot per key:
 
 ```text
-\cite{Doe2024}
-\cite{Doe2024,李2025}
-```
-
-Spaces around commas are not accepted: whitespace cannot be part of a key.
-For explicit metadata, use:
-
-```text
-\cite[TYPE;uid;page-slot1;page-slot2]{escaped-key1,escaped-key2}
-```
-
-- The entire `[...]` is optional; without it the type is `NORMAL`.
-- With brackets, `TYPE` is required; UID and page slots may be omitted.
-- An omitted or empty UID requests a fresh UID.
-- If page slots are provided, there must be **exactly one per key**, in storage order.
-- `-` means an absent page property. `=value` means a present property with that exact string. `=` alone preserves a present empty string.
-- Omitted page slots reuse document metadata for the supplied UID, where available. Plain manual citations do not create empty properties.
-- Export always includes TYPE, UID, and all page slots, so the text suffices in a fresh document.
-
-Examples:
-
-```text
-\cite[NORMAL;opaque-Id_7;-]{Doe2024}
 \cite[IN_TEXT;group_8;=pp. 12–14;-]{Doe2024,李2025}
-\cite[EMPTY;hidden_9;=]{Doe2024}
-\cite[NOPAR;group_10;=p. 2;=p. 9]{Doe2024,Doe2024}
-\cite[AUTHOR_ONLY]{Doe2024}
-\cite[YEAR_ONLY;;=p. 12]{Doe2024}
 ```
 
-Escape each literal backslash, brace, bracket, semicolon, or comma with a backslash:
-`\\`, `\{`, `\}`, `\[`, `\]`, `\;`, `\,`. Use `\n`, `\r`, and `\t` for linefeed,
-carriage return, and tab **inside page values**. Unknown escapes are invalid.
-Commas cannot occur in canonical keys, even escaped. Unicode and markup-like
-characters such as `<`, `>`, and `&` are literal, not interpreted as XML.
+- `-` means no page property; `=value` preserves its text; `=` preserves an empty value.
+- Group order and repeated keys are preserved, each with its own page slot.
+- For manually added citations, metadata is optional: `\cite{key}` creates a `NORMAL`
+  citation, and `\cite[AUTHOR_ONLY]{key}` specifies a type. An omitted or empty ID
+  requests a fresh ID. Omitted page slots reuse document metadata for a supplied ID.
+- Existing IDs are preserved where possible. Pasted citations with duplicate or
+  conflicting IDs receive new IDs and keep their own page slots.
 
-A key `α{β}\[x];<tag>` and page text `p. 2; [3], appendix\A` export as:
+Escape literal backslashes, braces, brackets, semicolons, and commas inside tokens
+with a backslash: `\\`, `\{`, `\}`, `\[`, `\]`, `\;`, `\,`. Page values also accept
+`\n`, `\r`, and `\t`. For example, a key `α{β}\[x];<tag>` and page text
+`p. 2; [3], appendix\A` are represented as:
 
 ```text
 \cite[NORMAL;escaped_1;=p. 2\; \[3\]\, appendix\\A]{α\{β\}\\\[x\]\;<tag>}
 ```
 
-Page metadata lives at `JabRef_page_info:<uid>:<zero-based-index>`. Export leaves
-these properties in place and also carries them in the token. Import updates only
-the imported group's slots, without creating absent properties. Unrelated styles,
-bibliography state, and custom properties are never changed or cleaned up.
+## Safety
 
-Existing UIDs are preserved. If pasted tokens repeat a UID or collide with an
-existing canonical reference, later imported occurrences get fresh UIDs with their
-own page slots. A native opaque random/counter generator checks document marks,
-reserved token IDs, and page-property names.
+- Keep a backup and test a copy before using the converter in a collaborative workflow.
+- Conversion covers body text, table cells, and footnotes, independently of selection.
+- Unsupported reference marks and invalid tokens remain intact. After malformed
+  `\cite` input, the rest of that paragraph is skipped; correct it and run again.
+- Tokens must fit within one Writer paragraph. Overlapping reference ranges and
+  incompatible page properties are skipped to protect existing content.
+- Text/reference changes form one undo step. Page-metadata changes are not undoable.
+- The track-changes setting is restored after conversion; conversions are not recorded
+  as tracked changes. If an error stops conversion, review the document before saving,
+  as earlier conversions may remain.
 
-## Conversion behavior and safety
+## Build and tests
 
-- Only reference marks matching the canonical format above are converted; other marks remain intact.
-- Tokens overlapping references, and references overlapping other references, are skipped to protect unrelated anchors.
-- Invalid tokens remain unmodified. After malformed `\cite` input, the rest of that paragraph is conservatively skipped to prevent nested partial conversions. Correct the token and run again.
-- Tokens must fit within one Writer paragraph. Encoded page newlines do not split a token.
-- Incompatible/non-string page properties are not overwritten; the affected citation is skipped.
-- Body text, table cells, and footnotes are supported, independently of selection and view cursor.
-- One undo context groups text/reference changes. Controller locks and the original track-changes setting are restored, including on errors. Conversion itself is not recorded as redlines.
-- Native custom-property changes are **not undoable** through this Basic macro. Keep a backup when changing page slots; text undo does not roll metadata back.
-- Unexpected UNO errors stop conversion with an error message. Earlier conversions may remain; review before saving.
-
-Test a copy before using the converter in a collaborative workflow.
-
-## Build and focused tests
-
-From this repository, with Python 3:
+Build the extension and check that its packaged files match the sources with Python 3:
 
 ```sh
 python tools/build_extension.py
 python -m unittest discover -s tests -p test_package.py -v
 ```
 
-The standard-library builder uses an explicit source allowlist, normalized LF text,
-sorted ZIP entries, fixed timestamps/permissions, and stored entries (no compressor
-variation). It replaces tracked `JabRefConverter.oxt`; rerun after packaged changes.
-
-For actual Basic integration tests, use a Python runtime that can `import uno`
-(such as LibreOffice's bundled Python on Windows):
+The build replaces `JabRefConverter.oxt`; rerun it after changing packaged files.
+Run the converter integration tests with a Python runtime that can `import uno`,
+such as LibreOffice's bundled Python on Windows:
 
 ```sh
 /path/to/libreoffice/python tests/test_converter.py --soffice /path/to/libreoffice/soffice
 ```
 
-Tests launch an isolated headless profile, insert the shipped XML module into
-temporary documents' `BasicLibraries`, and invoke `ConvertTextToReferences(doc)`
-and `ConvertReferencesToText(doc)` through the document script provider. They do
-not reimplement the Basic codec. Both functions return
-`Array(convertedCount, errorMessage)`; errors return count `-1`.
-
-Coverage includes all six types, duplicate keys, escaped Unicode/markup-like text,
-page data, UID collisions, invalid/foreign input, adjacent references, tables,
-footnotes, state restoration, text undo/redo, and a DOCX save/reopen cycle.
-Temporary profiles/documents use ignored `build/` and are removed on completion.
-DOCX testing uses LibreOffice's filter; it does **not** run Microsoft Word.
-
-### Manual review before release
-
-1. Install rebuilt 3.0 in a disposable LibreOffice profile. Verify the **References to text** and **Text to references** buttons.
-2. In a copy of a canonical JabRef document, include all six types, grouped/repeated keys, page locators, and citations in a table and footnote.
-3. Convert references to text. Check TYPE/UID/page slots, surrounding text, and unchanged unrelated references.
-4. Save as DOCX, edit in Microsoft Word, add `\cite{newkey}`, and paste a copy of an explicit token.
-5. Reopen in Writer, restore references, and refresh with JabRef. Verify grouping, types, page locators, invisible citations, and distinct UIDs for pasted copies.
-6. Capture the updated dialog and relevant before/after citation areas for review. Check rendering with the intended JabRef style families.
+These tests run the shipped Basic code in isolated LibreOffice documents, including
+both conversion directions and a DOCX save/reopen cycle. Test Microsoft Word editing
+and the final JabRef citation refresh manually with your intended citation style.
